@@ -1,0 +1,52 @@
+name: Orkide APK derle
+
+on:
+  push:
+    branches: [orkide-bakim]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: İmza anahtarını hazırla
+        env:
+          KS_B64: ${{ secrets.ORKIDE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > app/orkide.keystore; fi
+
+      - name: APK derle
+        env:
+          KS_PASS: ${{ secrets.ORKIDE_KEYSTORE_PASS }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - run: cp app/build/outputs/apk/release/app-release.apk OrkideBakim.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrkideBakim
+          path: OrkideBakim.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: orkide-v1.${{ github.run_number }}
+          name: Orkide Bakım v1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: OrkideBakim.apk
+          make_latest: false
+          body: |
+            Orkide Bakım Android uygulaması. OrkideBakim.apk dosyasını telefona indirip açın.

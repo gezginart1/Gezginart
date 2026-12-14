@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orkide bakım asistanı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="shim.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160a12);--ink:light-dark(#22101b,#f6e9f1);--mute:light-dark(#6d5563,#c6aebc);--plum:#7a1f5c;--plum2:light-dark(#f6e6f0,#2a1222);--leaf:light-dark(#3f7a2a,#8ccf6a);--line:light-dark(#ead6e2,#3b2131);--warn:light-dark(#b4500f,#ffad6b);--bad:light-dark(#b3123a,#ff7d9a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button,label.btn{font:inherit;font-weight:600;min-height:48px;border-radius:14px;border:0;padding:12px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,label.btn:focus-within{outline:3px solid var(--leaf);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--plum);color:#fff;padding:22px 0 26px}
+header h1{font-size:clamp(30px,8vw,46px);font-weight:800}
+header p{margin:8px 0 0;opacity:.9;max-width:34em}
+.hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+</style>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>Orkideni göster, ne istediğini söyleyeyim</h1>
+      <p>Çiçeğin, yaprakların ve köklerin görünecek şekilde bir fotoğraf çek. Sulama, ışık, nem ve hastalık belirtilerini incelerim.</p>
+    </div>
+    <svg width="96" height="120" viewBox="0 0 96 120" aria-hidden="true">
+      <path d="M48 118 C46 90 52 70 48 40" stroke="#8ccf6a" stroke-width="4" fill="none"/>
+      <ellipse cx="30" cy="104" rx="24" ry="9" fill="#5a9a3a" transform="rotate(-18 30 104)"/>
+      <ellipse cx="66" cy="106" rx="24" ry="9" fill="#6fb04a" transform="rotate(16 66 106)"/>
+      <g transform="translate(48 34)">
+        <ellipse cx="-17" cy="-4" rx="17" ry="12" fill="#fff" transform="rotate(-25)"/>
+        <ellipse cx="17" cy="-4" rx="17" ry="12" fill="#fff" transform="rotate(25)"/>
+        <ellipse cx="0" cy="-18" rx="9" ry="16" fill="#fbe6f2"/>
+        <ellipse cx="-10" cy="12" rx="8" ry="13" fill="#fbe6f2" transform="rotate(30)"/>
+        <ellipse cx="10" cy="12" rx="8" ry="13" fill="#fbe6f2" transform="rotate(-30)"/>
+        <path d="M-7 4 Q0 22 7 4 Q0 10 -7 4Z" fill="#e0115f"/>
+        <circle cx="0" cy="0" r="4" fill="#ffd24a"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.shot{margin-top:-14px}
+.drop{background:var(--plum2);border:2px dashed var(--line);border-radius:22px;padding:16px;display:grid;gap:14px}
+.preview{aspect-ratio:4/3;border-radius:16px;background:var(--bg);display:grid;place-items:center;overflow:hidden;color:var(--mute);text-align:center;padding:10px}
+.preview img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 150px}
+.pri{background:var(--plum);color:#fff}
+.sec{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.go{background:var(--leaf);color:light-dark(#fff,#0f1a0a)}
+.go:disabled{opacity:.45;cursor:default}
+textarea,input[type=password],select{width:100%;font:inherit;font-size:16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;min-height:48px}
+textarea{min-height:56px;resize:vertical}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.hint a{color:var(--leaf);font-weight:600}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<main class="wrap">
+<section class="shot">
+  <div class="drop" id="drop">
+    <div class="preview" id="preview">Fotoğraf seçilmedi<br>Kamera ile çek veya galeriden seç</div>
+    <div class="row">
+      <label class="btn pri">📷 Fotoğraf çek / seç<input type="file" id="file" accept="image/*"></label>
+      <button class="sec" id="reset" type="button" hidden>Temizle</button>
+    </div>
+    <textarea id="note" placeholder="İsteğe bağlı: ne zaman suladın, nerede duruyor, ne fark ettin? (ör. yapraklar sararıyor)"></textarea>
+    <button class="go" id="go" type="button" disabled>Orkidemi analiz et</button>
+    <p class="hint" id="status">Analiz için en iyi sonuç: gün ışığında, yaprakların üstü ve şeffaf saksıdaki kökler görünecek şekilde.</p>
+  </div>
+</section>
+
+<style>
+#out{margin:26px 0}
+.verdict{border-radius:20px;padding:18px;background:var(--plum);color:#fff}
+.verdict h2{font-size:clamp(24px,6vw,34px)}
+.verdict p{margin:8px 0 0;opacity:.95}
+.meters{display:grid;gap:10px;margin:18px 0}
+.m{display:grid;grid-template-columns:7.5em 1fr 5.5em;gap:10px;align-items:center;font-size:15px}
+.bar{height:12px;border-radius:9px;background:var(--plum2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.m b{font-weight:600;text-align:end;font-size:14px}
+.card{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card ul,.card ol{margin:0;padding-inline-start:1.2em}
+.card li{margin:6px 0}
+.lvl-high{color:var(--bad)}.lvl-mid{color:var(--warn)}.lvl-low{color:var(--leaf)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--plum2);margin-inline-end:6px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(1turn)}}
+.err{color:var(--bad)}
+@media(max-width:420px){.m{grid-template-columns:6.2em 1fr 4.8em}}
+</style>
+<section id="out" aria-live="polite"></section>
+
+<style>
+.zey{margin:30px 0;scroll-margin-top:12px}
+.zhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.zav{width:54px;height:54px;border-radius:50%;background:var(--plum);display:grid;place-items:center;flex:none}
+.zhead h2{font-size:28px}
+.zhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.zlog{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding:4px 2px 10px}
+.zm{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.zm.u{align-self:flex-end;background:var(--plum);color:#fff;border-bottom-right-radius:6px}
+.zm.a{align-self:flex-start;background:var(--plum2);border-bottom-left-radius:6px}
+.zsug{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
+.zsug button{flex:none;min-height:40px;padding:8px 14px;border-radius:99px;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;font-size:14px}
+.zform{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
+.zform textarea{min-height:48px;flex:1}
+.zform button{flex:none}
+.zfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.zfoot button{min-height:40px;padding:6px 12px;font-size:14px}
+a.fab{position:fixed;right:16px;bottom:16px;z-index:5;background:var(--plum);color:#fff;border-radius:99px;box-shadow:0 6px 20px #0005;padding:12px 18px;min-height:48px;display:inline-flex;align-items:center;gap:8px;font-weight:600;text-decoration:none}
+a.fab[hidden]{display:none}
+</style>
+<section class="zey" id="zeynep">
+  <div class="zhead">
+    <div class="zav" aria-hidden="true"><svg width="34" height="34" viewBox="-20 -20 40 40"><ellipse cx="-9" cy="-2" rx="9" ry="6" fill="#fff" transform="rotate(-25)"/><ellipse cx="9" cy="-2" rx="9" ry="6" fill="#fff" transform="rotate(25)"/><ellipse cy="-10" rx="5" ry="9" fill="#fbe6f2"/><ellipse cx="-5" cy="7" rx="4" ry="7" fill="#fbe6f2" transform="rotate(30)"/><ellipse cx="5" cy="7" rx="4" ry="7" fill="#fbe6f2" transform="rotate(-30)"/><path d="M-4 2Q0 12 4 2Q0 5-4 2Z" fill="#e0115f"/><circle r="2.5" fill="#ffd24a"/></svg></div>
+    <div><h2>Zeynep'e sor</h2><p>Orkide asistanın. Bakımla ilgili aklına takılan her şeyi sorabilirsin.</p></div>
+  </div>
+  <div class="zlog" id="zlog" aria-live="polite"></div>
+  <div class="zsug" id="zsug"></div>
+  <form class="zform" id="zform"><textarea id="zq" rows="1" placeholder="Zeynep'e bir soru yaz…"></textarea><button class="pri" type="submit" id="zsend">Gönder</button></form>
+  <div class="zfoot"><span class="hint" id="zinfo">Zeynep son fotoğraf analizini ve seçtiğin orkide türünü bilir.</span><button class="sec" type="button" id="zclear">Sohbeti temizle</button></div>
+</section>
+<a class="fab" id="fab" href="#zeynep">Zeynep'e sor</a>
+
+<style>
+.guide{margin:30px 0}
+.guide h2{font-size:26px;margin-bottom:12px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.tip{background:var(--plum2);border-radius:16px;padding:14px}
+.tip strong{display:block;color:light-dark(#7a1f5c,#f39bd0);font-size:17px;margin-bottom:4px}
+.hist{margin:30px 0 40px}
+.hist h2{font-size:22px;margin-bottom:10px}
+.hitem{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;background:none;color:inherit;text-align:start;width:100%;border-radius:0;min-height:0}
+.hitem img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.hitem small{color:var(--mute);display:block}
+footer{font-size:13px;color:var(--mute);padding:0 0 90px}
+</style>
+<section class="guide">
+  <div class="types" id="types" role="group" aria-label="Orkide türü">
+    <button type="button" data-t="phal" aria-pressed="true">Phalaenopsis<small>beyaz, pembe, mor, sarı kelebek orkide</small></button>
+    <button type="button" data-t="onc" aria-pressed="false">Oncidium<small>sarı “dans eden kadın”, küçük çok çiçekli</small></button>
+  </div>
+  <h2 id="gh">Phalaenopsis için temel kurallar</h2>
+  <div class="tips" id="tips"></div>
+</section>
+
+<style>
+.repot{margin:34px 0}
+.repot h2{font-size:26px;margin-bottom:6px}
+.repot>p{margin:0 0 14px;color:var(--mute)}
+.when{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:18px}
+.when div{border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+.when b{display:block;color:var(--leaf)}
+.kit{background:var(--plum2);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.kit h3{font-size:18px;margin-bottom:6px}
+.kit ul{margin:0;padding-inline-start:1.2em}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding:0 0 18px 56px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--plum);color:#fff;font-weight:800;display:grid;place-items:center}
+.steps li::after{content:'';position:absolute;left:19px;top:44px;bottom:4px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps h3{font-size:18px;margin:8px 0 4px}
+.steps p{margin:0;font-size:15px}
+.steps label{display:inline-flex;gap:8px;align-items:center;margin-top:6px;font-size:14px;color:var(--mute);min-height:32px;cursor:pointer}
+.steps input{width:20px;height:20px;accent-color:var(--leaf)}
+.steps li.done h3{text-decoration:line-through;opacity:.6}
+.roots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.roots div{border-radius:12px;padding:8px;font-size:13px;line-height:1.35;background:var(--plum2)}
+.roots i{display:block;height:8px;border-radius:6px;margin-bottom:6px}
+.art{display:block;width:100%;max-width:300px;height:auto;background:var(--plum2);border-radius:14px;margin:4px 0 2px;color:var(--ink)}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.types button{flex:1 1 180px;flex-direction:column;align-items:flex-start;text-align:start;background:var(--plum2);color:var(--ink);border:2px solid var(--line);gap:2px}
+.types button small{font-weight:400;font-size:13px;opacity:.85}
+.types button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+</style>
+<section class="repot" id="saksi">
+  <h2>Saksı değişimi adım adım</h2>
+  <p id="rintro">En uygun zaman çiçekler döküldükten sonra, tercihen ilkbaharda. Adımları yaptıkça işaretleyebilirsin.</p>
+  <div class="when" id="when"></div>
+  <div class="kit"><h3>Hazırlık</h3><ul id="kit"></ul></div>
+  <ol class="steps" id="steps"></ol>
+  <button class="sec" id="stepReset" type="button">İşaretleri sıfırla</button>
+</section>
+
+<style>
+.fert{margin:34px 0}
+.fert h2{font-size:26px;margin-bottom:6px}
+.fert h3.sub{font-size:18px;margin:0 0 8px}
+.fnow{font-weight:600;color:var(--leaf);margin:0 0 14px}
+.fcal{display:grid;gap:4px;margin-bottom:18px}
+.fm{display:grid;grid-template-columns:2.8em minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:14px;padding:3px 6px;border-radius:8px}
+.fm.now{background:var(--plum2);font-weight:600}
+.fm b{font-weight:400;font-size:13px}
+.fwarn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 12px}
+</style>
+<section class="fert" id="gubre">
+  <h2>Gübreleme</h2>
+  <p class="fnow" id="fnow"></p>
+  <h3 class="sub">Yıl boyu gübre takvimi</h3>
+  <div class="fcal" id="fcal"></div>
+  <div class="tips" id="frules"></div>
+  <div class="fwarn">
+    <div class="card"><h3>Bu durumlarda gübre verme</h3><ul id="fno"></ul></div>
+    <div class="card"><h3>Fazla gübre belirtileri</h3><p style="margin:0" id="fover"></p><p class="hint" style="margin-top:8px">Görürsen gübreyi kes, saksıyı bol suyla yıka; ortam yağlıysa saksıyı değiştir.</p></div>
+  </div>
+</section>
+
+<section class="hist" id="hist" hidden>
+  <h2>Önceki analizler</h2>
+  <div id="hlist"></div>
+</section>
+
+<style>
+.set{margin:34px 0;background:var(--plum2);border-radius:20px;padding:18px;display:grid;gap:12px;scroll-margin-top:12px}
+.set h2{font-size:24px}
+</style>
+<section class="set" id="ayarlar">
+  <h2>Ayarlar</h2>
+  <p class="hint">Fotoğraf analizi ve Zeynep, Anthropic API'si ile çalışır. <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> adresinden bir API anahtarı oluşturup buraya yapıştır. Anahtar yalnızca bu telefonda saklanır; kullanım ücreti Anthropic hesabına yansır.</p>
+  <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+  <select id="model">
+    <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (önerilen)</option>
+    <option value="claude-haiku-5-5">Claude Haiku 5.5 (daha ucuz, hızlı)</option>
+    <option value="claude-opus-5-5">Claude Opus 5.5 (en güçlü, pahalı)</option>
+  </select>
+  <div class="row"><button class="pri" id="saveKey" type="button">Kaydet</button><button class="sec" id="delKey" type="button">Anahtarı sil</button></div>
+  <p class="hint" id="keyStatus"></p>
+</section>
+
+<footer>Analiz fotoğrafa dayalı bir tahmindir. Hızla yayılan çürüme veya zararlı şüphesinde bir bitki uzmanına danış.</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYMSG='API anahtarı eksik ya da geçersiz. En alttaki Ayarlar bölümünden anahtarını gir.';
+const TIPS=[
+ ['Sulama','Kökler gümüşi-gri olunca sula. Genelde 7–10 günde bir; saksıyı 10 dk suya daldırıp iyice süzdür. Yaprak koltuğunda su bırakma.'],
+ ['Işık','Parlak ama dolaylı ışık. Doğu penceresi ideal. Doğrudan öğle güneşi yaprağı yakar.'],
+ ['Sıcaklık','Gündüz 20–28 °C, gece 16–20 °C. Gece-gündüz 5 °C fark yeniden çiçeklenmeyi tetikler.'],
+ ['Nem','%50–70 nem sever. Çakıllı su tepsisi kullan, saksı suya değmesin.'],
+ ['Gübre','Büyüme döneminde 2–3 haftada bir, orkide gübresini yarı dozda ver.'],
+ ['Saksı','Şeffaf saksı ve çam kabuğu ortamı. 1–2 yılda bir, çiçek bitince değiştir.']
+];
+$('tips').innerHTML=TIPS.map(([t,d])=>`<div class="tip"><strong>${t}</strong>${d}</div>`).join('');
+
+const WHEN=[
+ ['Ortam çürüdü','Kabuklar ufalanıp toprağa döndüyse, su tutup ekşi kokuyorsa.'],
+ ['Kökler taştı','Kökler saksıyı sıkıştırıyor, bitki saksıda sallanıyor ya da dengesiz.'],
+ ['Çürük kök','Şeffaf saksıdan kahverengi, yumuşak kökler görünüyorsa beklemeden.'],
+ ['Süre doldu','Son değişimden bu yana 1,5–2 yıl geçtiyse.']
+];
+const KIT=['Bir boy büyük (2–3 cm), drenaj delikli şeffaf saksı','Orkide kabuğu ortamı; bir gece suda bekletilmiş','Alkolle silinmiş keskin makas','Toz tarçın (kesikler için doğal antiseptik)','Gerekirse destek çubuğu ve klips'];
+const STEPS=[
+ ['Bitkiyi yumuşat','Bir gün önce sula. Islak kökler esner, saksıdan çıkarırken kırılmaz.'],
+ ['Saksıdan çıkar','Plastik saksıyı her yönden sık, bitkiyi tabanından tutup nazikçe çek. Yapışan köke zorlama, saksıyı kes.'],
+ ['Eski ortamı temizle','Kökler arasındaki kabukları elle ayıkla, kökleri ılık suyla durula.'],
+ ['Kökleri incele','Rengine ve sertliğine bak:',true],
+ ['Buda','Çürük ve ölü kökleri steril makasla sağlam yere kadar kes, kesiklere tarçın serp. Sararmış alt yaprak kolayca kopuyorsa onu da al.'],
+ ['Yerleştir','Saksının dibine biraz kabuk koy, bitkiyi ortala; yaprakların çıktığı taban kenarla aynı seviyede olsun. Kabuğu köklerin arasına doldur, saksıya hafifçe vurarak yerleştir, bastırma. Hava kökleri dışarıda kalabilir.'],
+ ['Sabitle','Bitki sallanıyorsa çubuk ve klipsle destekle. Sallanan bitki yeni kök tutamaz.'],
+ ['Dinlendir','5–7 gün sulama, kesikler kurusun. Dolaylı ışıkta tut, 3–4 hafta gübre verme. Sonra normal bakıma dön.']
+];
+$('when').innerHTML=WHEN.map(([t,d])=>`<div><b>${t}</b>${d}</div>`).join('');
+$('kit').innerHTML=KIT.map(k=>`<li>${k}</li>`).join('');
+const SKEY='orkide-saksi-v1';
+let done=[];try{done=JSON.parse(localStorage.getItem(SKEY))||[]}catch(e){}
+const ROOTS=`<div class="roots"><div><i style="background:#8ccf6a"></i>Sağlıklı: sert, yeşil ya da gümüşi</div><div><i style="background:#8a5a2b"></i>Çürük: kahverengi, yumuşak, basınca su çıkar</div><div><i style="background:#d9c9a3"></i>Ölü: kâğıt gibi kuru, içi boş</div></div>`;
+function steps(){
+  $('steps').innerHTML=STEPS.map(([t,d,r],i)=>`<li class="${done.includes(i)?'done':''}"><h3>${t}</h3>${art(i,t)}<p>${d}</p>${r?ROOTS:''}<label><input type="checkbox" data-s="${i}" ${done.includes(i)?'checked':''}>Yaptım</label></li>`).join('');
+}
+steps();
+$('steps').addEventListener('change',e=>{const i=+e.target.dataset.s;done=e.target.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);try{localStorage.setItem(SKEY,JSON.stringify(done))}catch(_){}steps()});
+$('stepReset').addEventListener('click',()=>{done=[];try{localStorage.removeItem(SKEY)}catch(_){}steps()});
+
+function art(i,t){
+ const L='#4f9a3a',R='#9fc9a8',B='#8a5a2b',W='#4aa3df',P='#7aa6bd',onc=TYPE==='onc';
+ const pot=`<path d="M72 62H128L122 112H78Z" fill="#cfe8f544" stroke="${P}" stroke-width="2.5"/>`;
+ const bark=(dy=0)=>[...Array(14)].map((_,k)=>`<rect x="${80+(k*7)%40}" y="${74+dy+Math.floor(k/5)*11+(k%2)*3}" width="7" height="5" rx="1.5" fill="${B}"/>`).join('');
+ const leaves=(x,y)=>`<ellipse cx="${x-22}" cy="${y}" rx="26" ry="9" fill="${L}" transform="rotate(-15 ${x-22} ${y})"/><ellipse cx="${x+22}" cy="${y}" rx="26" ry="9" fill="#5fb045" transform="rotate(15 ${x+22} ${y})"/>`;
+ const roots=(x,y,c=R)=>[-14,-6,2,10,16].map((d,k)=>`<path d="M${x} ${y}q${d} 14 ${d*1.4} ${26+k*3}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('');
+ const bulbs=`<path d="M98 44q-4-26-22-38M98 44q6-26 24-36" stroke="${L}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M114 54q6-16 18-22" stroke="#8fd16a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="58" rx="8" ry="13" fill="#a8b85a"/><ellipse cx="98" cy="56" rx="9" ry="15" fill="#6fae3e"/><ellipse cx="114" cy="62" rx="6" ry="9" fill="#8fd16a"/>`;
+ const scis=`<g transform="translate(134 60) rotate(30)"><circle cx="-14" cy="-7" r="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="-14" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M-9-4L20 6M-9 5L20-5" stroke="currentColor" stroke-width="3"/></g>`;
+ const S=[
+  pot+roots(100,60)+bark()+leaves(100,56)+`<g transform="translate(140 14)"><rect y="8" width="34" height="24" rx="5" fill="${W}"/><path d="M2 14L-20 2" stroke="${W}" stroke-width="5" stroke-linecap="round"/><path d="M34 12q12 6 0 16" stroke="${W}" stroke-width="4" fill="none"/></g>`+[0,1,2].map(k=>`<ellipse cx="${116-k*5}" cy="${24+k*9}" rx="2.5" ry="4" fill="${W}"/>`).join(''),
+  `<path d="M72 80H128L123 112H77Z" fill="#cfe8f544" stroke="${P}" stroke-width="2.5"/>`+bark(10)+roots(100,30)+leaves(100,26)+`<path d="M156 84V30m-9 11 9-11 9 11" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  roots(100,40)+leaves(100,36)+`<path d="M18 14h36v10" stroke="#8a8f98" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M54 28q4 26 40 36" stroke="${W}" stroke-width="5" fill="none" opacity=".6"/>`+[[78,100,20],[92,108,-30],[118,102,40],[132,110,10],[104,112,-10]].map(([x,y,r])=>`<rect x="${x}" y="${y}" width="7" height="5" rx="1.5" fill="${B}" transform="rotate(${r} ${x} ${y})"/>`).join(''),
+  `<path d="M58 12q-8 46 2 96" stroke="#7fc46a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M100 12q8 46-2 96" stroke="${B}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M142 12q-6 46 4 96" stroke="#d9c9a3" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="56" r="24" fill="#ffffff22" stroke="currentColor" stroke-width="3"/><path d="M117 73l18 18" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`,
+  roots(80,30)+leaves(80,26)+`<path d="M84 34q26 18 50 56" stroke="${B}" stroke-width="5" fill="none" stroke-linecap="round"/>`+scis+[[112,44],[117,48],[110,50],[115,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#b5651d"/>`).join(''),
+  onc?pot+bulbs+roots(98,70)+bark()+`<path d="M140 76h32m-9-8 9 8-9 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><text x="156" y="98" text-anchor="middle" font-size="12" fill="currentColor">yeni büyüme</text>`
+     :pot+roots(100,60)+bark()+leaves(100,56)+`<path d="M52 62H148" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/><text x="150" y="58" font-size="11" fill="currentColor">kenar hizası</text>`,
+  pot+(onc?bulbs:roots(100,60)+leaves(100,58))+bark()+`<path d="M110 70V10" stroke="#a07040" stroke-width="3"/><path d="M104 58q4-40 26-50" stroke="#5f8a3a" stroke-width="2.5" fill="none"/><rect x="106" y="34" width="9" height="5" rx="1" fill="#e0115f"/>`+[[130,8],[138,16],[124,16]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${onc?'#f3d34a':'#fbe6f2'}" stroke="#c9a0b8"/>`).join(''),
+  `<rect x="20" y="22" width="76" height="76" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 42H96" stroke="currentColor" stroke-width="3"/><text x="58" y="36" text-anchor="middle" font-size="11" fill="currentColor">gün</text><text x="58" y="82" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${onc?'3–4':'5–7'}</text><g transform="translate(48 0)">${pot}${bark()}${onc?bulbs:leaves(100,56)}</g><path d="M152 6q-8 12-8 18a8 8 0 0 0 16 0q0-6-8-18z" fill="${W}"/><path d="M140 8l24 24" stroke="#d33" stroke-width="3"/>`
+ ];
+ return `<svg class="art" viewBox="0 0 200 120" role="img" aria-label="${t}">${S[i]||''}</svg>`;
+}
+
+var TYPE='phal';
+const PH={h:'Phalaenopsis için temel kurallar',intro:$('rintro').textContent,tips:[...TIPS,['Sarı Phalaenopsis','Bakımı beyaz ve pembelerle aynı. Sarı tonlar çok sıcak ve loş ortamda soluklaşabilir; çiçek açıkken kalorifer ve sıcak hava akımından uzak tut.']],when:WHEN.slice(),kit:KIT.slice(),steps:STEPS.slice()};
+const ON={h:'Oncidium (sarı dans eden kadın) için temel kurallar',intro:'En uygun zaman yeni yalancı soğanın dibinden taze kökler çıkmaya başladığında. Adımları yaptıkça işaretleyebilirsin.',
+ tips:[['Sulama','Ortam neredeyse kuruyunca sula, Phalaenopsis gibi tamamen kurumasını bekleme. Kışın 7–10, yazın 4–6 günde bir. Yalancı soğanlar buruşuyorsa susuz kalmıştır.'],['Işık','Phalaenopsis’ten daha fazla ışık ister: güney ya da batı penceresinde tül arkası. Açık yeşil yaprak iyi, koyu yeşil ışığın az olduğunu gösterir.'],['Sıcaklık','Gündüz 18–27 °C, gece 13–18 °C. Serin geceler çiçek sapını tetikler.'],['Nem','%50–70. İnce kökleri çabuk kurur; kaloriferli odada nem tepsisi şart.'],['Gübre','Büyüme döneminde 2 haftada bir yarı doz orkide gübresi; yeni soğan olgunlaşınca azalt.'],['Çiçek sonrası','Biten çiçek sapını dibinden kes. Yeni çiçek, yeni gelişen yalancı soğandan çıkar.']],
+ when:[['Yeni büyüme başladı','Yeni soğanın dibindeki kökler 1–2 cm olunca en iyi zaman.'],['Saksıdan taştı','Yeni soğanlar saksı kenarından dışarı sarkıyorsa.'],['Ortam çürüdü','Kabuk ufalanıp su tutuyor, ekşi kokuyorsa.'],['Süre doldu','Son değişimden bu yana 1–2 yıl geçtiyse.']],
+ kit:['Biraz geniş ve sığ, drenaj delikli saksı','İnce taneli orkide kabuğu, istersen biraz sfagnum yosunu','Alkolle silinmiş keskin makas','Toz tarçın','Destek çubuğu ve klips'],
+ steps:[['Bitkiyi yumuşat','Bir gün önce sula; ince kökler ıslakken daha az kırılır.'],['Saksıdan çıkar','Saksıyı sık, bitkiyi en eski yalancı soğanından tutarak nazikçe çıkar.'],['Eski ortamı temizle','Kabukları ayıkla, kökleri ılık suyla durula.'],['Kökleri incele','Rengine ve sertliğine bak:',true],['Buda','Çürük kökleri ve tamamen buruşup kahverengileşmiş, yaprağı kalmamış eski soğanları kes; kesiklere tarçın. Bölmek istersen her parçada en az 3 soğan kalsın.'],['Yerleştir','En eski soğanı saksı kenarına, yeni büyümeyi saksının ortasına bakacak şekilde koy; önünde büyüyecek yer kalsın. Soğanları gömme, tabanı kabuğun üstünde dursun.'],['Sabitle','Kökler tutana kadar bitki sallanmasın: çubuk ve klipsle sabitle.'],['Dinlendir','3–4 gün sulama, sonra ortamı hafif nemli tut. Dolaylı ışıkta beklet, 3–4 hafta gübre verme.']]};
+const NO=['Saksı değişiminden sonraki 3–4 hafta','Solan, kökleri çürümüş ya da yaprakları pörsümüş bitkiye: önce sebebi çöz','Kuru köklere, sulamadan önce','Kışın ışık azken sık sık'];
+const FERT={
+ phal:{lv:[1,1,2,3,3,3,3,3,3,2,2,1],lab:['','Ayda bir ya da ara ver','3–4 haftada bir','2–3 haftada bir'],
+  rules:[['Hangi gübre','Orkideye özel sıvı gübre ya da dengeli (ör. 20-20-20) bir gübre. Sonbaharda çiçek açtırmak için fosforu yüksek (ör. 10-30-20) çiçek gübresine geçebilirsin.'],['Doz','Etiketteki dozun yarısı, hatta dörtte biri. Orkidelerde az ve sık, çok ve seyrekten iyidir.'],['Nasıl','Önce sade suyla sula, sonra gübreli suyu ver. Kuru köke verilen gübre kökü yakar.'],['Yıkama','Ayda bir kez gübresiz bol suyla saksıyı yıka; ortamda biriken tuzlar böylece akar.'],['Çiçekliyken','Çiçekler açıkken gübreyi seyrelt; çiçek dökülüp yeni yaprak başlayınca normale dön.']],
+  no:NO,over:'Kök uçları kahverengi ve yanık, ortamın ya da saksının üstünde beyaz kabuk, yaprak uçları kuruyor.'},
+ onc:{lv:[1,1,2,3,3,3,3,3,2,2,1,1],lab:['','Ayda bir','3 haftada bir','2 haftada bir'],
+  rules:[['Hangi gübre','Orkideye özel ya da dengeli (ör. 20-20-20) sıvı gübre.'],['Doz','Etiketteki dozun yarısı. İnce kökleri tuza Phalaenopsis’ten daha hassastır.'],['Nasıl','Önce sade suyla sula, sonra gübreli su ver; yaprak koltuklarında gübreli su bırakma.'],['Yıkama','Ayda bir gübresiz bol suyla yıka; uçları kahverengileşen yapraklar tuz birikiminin ilk işareti.'],['Dinlenme','Yeni yalancı soğan olgunlaşınca gübreyi azalt; yeni büyüme başlayınca yeniden artır.']],
+  no:NO,over:'Yaprak uçları kahverengi ve kuru, kök uçları kararmış, ortamda beyaz kabuk.'}
+};
+function fert(t){
+ const f=FERT[t]||FERT.phal,now=new Date().getMonth(),M=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+ $('fcal').innerHTML=f.lv.map((v,i)=>`<div class="fm${i===now?' now':''}"><span>${M[i]}</span><div class="bar"><i style="width:${v*33.3}%;background:${['','#c9a0b8','#a0569a','#7a1f5c'][v]}"></i></div><b>${f.lab[v]}</b></div>`).join('');
+ $('fnow').textContent=`Şu an (${M[now]}): ${f.lab[f.lv[now]]}. Bitkin soluyorsa önce sebebini bul, gübreyi sonra düşün.`;
+ $('frules').innerHTML=f.rules.map(([a,b])=>`<div class="tip"><strong>${a}</strong>${b}</div>`).join('');
+ $('fno').innerHTML=f.no.map(x=>`<li>${x}</li>`).join('');
+ $('fover').textContent=f.over;
+}
+function setType(t){
+ TYPE=t==='onc'?'onc':'phal';const d=TYPE==='onc'?ON:PH;
+ for(const [a,b] of [[TIPS,d.tips],[WHEN,d.when],[KIT,d.kit],[STEPS,d.steps]])a.splice(0,a.length,...b);
+ $('tips').innerHTML=TIPS.map(([x,y])=>`<div class="tip"><strong>${x}</strong>${y}</div>`).join('');
+ $('when').innerHTML=WHEN.map(([x,y])=>`<div><b>${x}</b>${y}</div>`).join('');
+ $('kit').innerHTML=KIT.map(k=>`<li>${k}</li>`).join('');
+ $('gh').textContent=d.h;$('rintro').textContent=d.intro;steps();fert(TYPE);
+ for(const b of $('types').children)b.setAttribute('aria-pressed',String(b.dataset.t===TYPE));
+ try{localStorage.setItem('orkide-tur',TYPE)}catch(e){}
+}
+$('types').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)});
+{let s='phal';try{s=localStorage.getItem('orkide-tur')||'phal'}catch(e){}setType(s)}
+
+let blob=null,thumb='',sample=null,imgOK=false;
+const file=$('file'),go=$('go'),status=$('status'),out=$('out');
+
+claude.use('sample').then(async s=>{
+  sample=s;
+  if(!s)return;
+  try{imgOK=!!(await s.limits()).images}catch(e){imgOK=false}
+  sync();
+}).catch(()=>{});
+
+function sync(){go.disabled=!(blob&&sample&&imgOK)}
+
+async function shrink(f,max){
+  const url=URL.createObjectURL(f);
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);
+  return c;
+}
+
+file.addEventListener('change',async()=>{
+  const f=file.files[0];if(!f)return;
+  try{
+    const c=await shrink(f,1280);
+    blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    const t=await shrink(f,160);thumb=t.toDataURL('image/jpeg',.7);
+    $('preview').innerHTML='';const im=new Image();im.alt='Orkide fotoğrafı';im.src=URL.createObjectURL(blob);$('preview').append(im);
+    $('reset').hidden=false;sync();
+  }catch(e){status.textContent='Bu fotoğraf açılamadı, başka bir tane dene.'}
+});
+$('reset').addEventListener('click',()=>{blob=null;file.value='';$('preview').innerHTML='Fotoğraf seçilmedi<br>Kamera ile çek veya galeriden seç';$('reset').hidden=true;out.innerHTML='';sync()});
+
+const PROMPT=note=>`Sen deneyimli bir orkide (özellikle Phalaenopsis) bakım uzmanısın. Ekteki fotoğrafı incele ve bitkinin neye ihtiyacı olduğunu Türkçe söyle.
+Kullanıcı notu: ${note||'(yok)'}
+Fotoğrafta orkide yoksa isOrchid=false yap ve summary'de bunu açıkla.
+Önce cinsini belirle (sarı orkideler genelde sarı Phalaenopsis ya da Oncidium olur) ve tüm önerileri o cinsin ihtiyaçlarına göre ver.
+Sadece şu JSON'u döndür, başka metin yazma:
+{"isOrchid":true,"genus":"Phalaenopsis|Oncidium|diğer","species":"tahmini tür","health":0-100 arası sayı,"title":"tek cümlelik genel durum","summary":"2-3 cümle açıklama",
+"meters":{"Sulama":{"score":0-100,"label":"az/uygun/fazla gibi kısa"},"Işık":{...},"Nem":{...},"Kökler":{...},"Yapraklar":{...}},
+"problems":[{"name":"sorun","level":"high|mid|low","evidence":"fotoğrafta görülen belirti"}],
+"actions":["şimdi yapılacak somut adım", "..."],
+"watering":"bu bitkiye özel sulama önerisi","fertilize":"şu an gübre verilmeli mi; verilmeliyse hangi doz ve sıklıkta, verilmemeliyse neden (stresli, solan veya kökü çürük bitkiye gübre önerme)","repot":{"needed":"evet|yakında|hayır|belirsiz","reason":"saksı ve ortamın fotoğraftaki durumuna göre kısa gerekçe"},"next":"ne zaman tekrar kontrol etmeli","confidence":"düşük|orta|yüksek ve neden"}
+Görünmeyen kısımlar (ör. kökler) için tahmin yürütme; skoru 50 ver ve label'a "görünmüyor" yaz.`;
+
+const errMsg=(e,def)=>e&&(e.code==='no_key'||e.code==='bad_key')?KEYMSG:e&&e.code==='rate_limited'?'Çok fazla istek gönderildi, biraz sonra tekrar dene.':e&&e.code==='offline'?'İnternet bağlantısı yok gibi görünüyor.':def;
+
+go.addEventListener('click',async()=>{
+  if(!blob||!sample)return;
+  go.disabled=true;
+  out.innerHTML='<p><span class="spin"></span> Orkiden inceleniyor…</p>';
+  const note=$('note').value.trim();
+  try{
+    let r;
+    try{r=await sample.json(PROMPT(note),{images:[blob]})}
+    catch(e){if(e&&e.code)throw e;const t=await sample(PROMPT(note),{images:[blob]});r=JSON.parse(t.text.slice(t.text.indexOf('{'),t.text.lastIndexOf('}')+1))}
+    render(r);save(r,note);
+  }catch(e){
+    out.innerHTML=`<p class="err">${esc(errMsg(e,'Analiz yapılamadı. Fotoğrafı yeniden deneyebilirsin.'))}</p>`;
+    if(e&&(e.code==='no_key'||e.code==='bad_key'))$('ayarlar').scrollIntoView({behavior:'smooth'});
+  }
+  sync();
+});
+
+const col=v=>v>=70?'var(--leaf)':v>=45?'var(--warn)':'var(--bad)';
+function render(r){lastR=r;
+  if(!r||r.isOrchid===false){out.innerHTML=`<div class="verdict"><h2>Bu bir orkide gibi görünmüyor</h2><p>${esc(r&&r.summary)}</p></div>`;return}
+  if(/oncidium/i.test(r.genus||''))setType('onc');else if(/phalaen/i.test(r.genus||''))setType('phal');
+  const h=Math.max(0,Math.min(100,+r.health||0));
+  const meters=Object.entries(r.meters||{}).map(([k,v])=>{const s=Math.max(0,Math.min(100,+v.score||0));return `<div class="m"><span>${esc(k)}</span><div class="bar"><i style="width:${s}%;background:${col(s)}"></i></div><b>${esc(v.label)}</b></div>`}).join('');
+  const probs=(r.problems||[]).map(p=>`<li><strong class="lvl-${['high','mid','low'].includes(p.level)?p.level:'mid'}">${esc(p.name)}</strong> — ${esc(p.evidence)}</li>`).join('');
+  out.innerHTML=`
+  <div class="verdict"><span class="chip" style="background:#ffffff33;color:#fff">Sağlık ${h}/100</span><span class="chip" style="background:#ffffff33;color:#fff">${esc(r.species)}</span>
+    <h2 style="margin-top:10px">${esc(r.title)}</h2><p>${esc(r.summary)}</p></div>
+  <div class="meters">${meters}</div>
+  <div class="card"><h3>Şimdi yapman gerekenler</h3><ol>${(r.actions||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div>
+  ${probs?`<div class="card"><h3>Görülen sorunlar</h3><ul>${probs}</ul></div>`:''}
+  ${r.fertilize?`<div class="card"><h3>Gübre</h3><p style="margin:0">${esc(r.fertilize)}</p></div>`:''}
+  <div class="card"><h3>Sulama</h3><p style="margin:0">${esc(r.watering)}</p></div>
+  ${r.repot?`<div class="card"><h3>Saksı değişimi: ${esc(r.repot.needed)}</h3><p style="margin:0">${esc(r.repot.reason)}</p>${/evet|yakında/i.test(r.repot.needed||'')?'<p style="margin:8px 0 0"><a href="#saksi" style="color:var(--leaf);font-weight:600">Adım adım saksı değişimine git</a></p>':''}</div>`:''}
+  <div class="card"><h3>Sonraki kontrol</h3><p style="margin:0">${esc(r.next)}</p><p class="hint" style="margin-top:8px">Güven: ${esc(r.confidence)}</p></div>`;
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+const KEY='orkide-gecmis-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(r,note){
+  const list=load();list.unshift({t:Date.now(),thumb,r,note});
+  try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,12)))}catch(e){}
+  hist();
+}
+function hist(){
+  const l=load();$('hist').hidden=!l.length;
+  $('hlist').innerHTML=l.map((x,i)=>`<button class="hitem" data-i="${i}"><img alt="" src="${x.thumb&&x.thumb.startsWith('data:image/')?x.thumb:''}"><span><strong>${esc(x.r&&x.r.title||'Analiz')}</strong><small>${new Date(x.t).toLocaleString('tr-TR')} · Sağlık ${esc(x.r&&x.r.health)}/100</small></span></button>`).join('');
+}
+$('hlist').addEventListener('click',e=>{const b=e.target.closest('.hitem');if(!b)return;const x=load()[+b.dataset.i];if(x)render(x.r)});
+hist();
+
+var lastR=null;
+const ZK='orkide-zeynep-v1';
+let zh=[],zbusy=false;try{zh=JSON.parse(localStorage.getItem(ZK))||[]}catch(e){}
+const SUG=['Orkidem neden soluyor?','Çiçek sapını nereden keseyim?','Yapraklar neden sararıyor?','Yeniden nasıl çiçek açtırırım?','Hava köklerini kesmeli miyim?','Kışın ne sıklıkla sulamalıyım?'];
+$('zsug').innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join('');
+function zadd(c,t){const d=document.createElement('div');d.className='zm '+c;d.textContent=t;$('zlog').append(d);$('zlog').scrollTop=$('zlog').scrollHeight;return d}
+function zdraw(){$('zlog').innerHTML='';zadd('a','Merhaba, ben Zeynep! Orkidelerle ilgili sulamadan gübreye, saksı değişiminden hastalıklara kadar her şeyi sorabilirsin. Senin orkiden nasıl?');for(const m of zh)zadd(m.role==='user'?'u':'a',m.content)}
+function zsave(){try{localStorage.setItem(ZK,JSON.stringify(zh.slice(-30)))}catch(e){}}
+const ZSYS=()=>`Sen Zeynep'sin: sıcak, samimi ve deneyimli bir orkide bakım uzmanısın. Kullanıcıyla Türkçe, "sen" diye konuş.
+Kurallar: Orkide ve bitki bakımıyla ilgili soruları cevapla; konu dışıysa kibarca orkideye dön. Kısa yaz: en fazla 6-8 cümle ya da kısa bir madde listesi. Düz metin yaz, markdown kullanma (yıldız, # yok; madde için "- " kullanabilirsin). Somut miktar ve süre ver. Emin değilsen söyle, gerekirse fotoğraf iste ve sayfadaki fotoğraf analizini kullanmasını öner. Solan, çürüyen ya da stresli bitkiye gübre önerme.
+Kullanıcının seçtiği tür: ${TYPE==='onc'?'Oncidium (sarı dans eden kadın)':'Phalaenopsis'}.${lastR&&lastR.title?` Son fotoğraf analizinin sonucu: ${lastR.title}. ${lastR.summary||''} Sağlık: ${lastR.health}/100.`:''}`;
+async function zask(q){
+ q=q.trim();if(!q||zbusy)return;
+ if(!sample){zadd('a','Şu an cevap veremiyorum, uygulamayı yeniden açmayı dener misin?');return}
+ zbusy=true;$('zsend').disabled=true;
+ zh.push({role:'user',content:q});zadd('u',q);const d=zadd('a','Zeynep yazıyor…');
+ const msgs=zh.slice(-12).map((m,i,a)=>i===a.length-1?{role:'user',content:ZSYS()+'\n\nSoru: '+m.content}:{role:m.role,content:m.content});
+ while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+ try{
+  const r=await sample(msgs,{onText:({text})=>{d.textContent=text;$('zlog').scrollTop=$('zlog').scrollHeight}});
+  d.textContent=r.text;zh.push({role:'assistant',content:r.text});zsave();
+ }catch(e){
+  zh.pop();d.textContent=errMsg(e,'Şu an cevap veremedim, tekrar dener misin?');
+ }
+ zbusy=false;$('zsend').disabled=false;
+}
+$('zform').addEventListener('submit',e=>{e.preventDefault();const q=$('zq').value;$('zq').value='';zask(q)});
+$('zq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('zform').requestSubmit()}});
+$('zsug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zask(b.textContent)});
+$('zclear').addEventListener('click',()=>{zh=[];zsave();zdraw()});
+zdraw();
+const fabObs=new IntersectionObserver(es=>{$('fab').hidden=es[0].isIntersecting});fabObs.observe($('zeynep'));
+
+const AK='orkide-api-key',MK='orkide-model';
+const getS=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+function keyInfo(){const k=getS(AK);$('keyStatus').textContent=k?`Kayıtlı anahtar: …${k.slice(-4)}`:'Henüz anahtar girilmedi.';if(!k)status.textContent='Başlamadan önce en alttaki Ayarlar bölümünden API anahtarını gir.'}
+$('model').value=getS(MK)||'claude-sonnet-5-5';
+$('saveKey').addEventListener('click',()=>{const v=$('apikey').value.trim();try{if(v)localStorage.setItem(AK,v);localStorage.setItem(MK,$('model').value)}catch(e){}$('apikey').value='';keyInfo();if(v)status.textContent='Anahtar kaydedildi. Fotoğrafını seçip analiz edebilirsin.'});
+$('delKey').addEventListener('click',()=>{try{localStorage.removeItem(AK)}catch(e){}keyInfo()});
+keyInfo();
+}
+</script>
+</body>
+</html>
