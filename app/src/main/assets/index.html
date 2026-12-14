@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zeynep Meliha'nın Orkidesi</title>
+<title>Zeyneb Meliha'nın Orkidesi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="shim.js"></script>
@@ -30,7 +30,7 @@ header p.brand{margin:0 0 10px;font-weight:600;font-size:17px;opacity:1;color:#f
 <header>
   <div class="wrap hero">
     <div>
-      <p class="brand">Zeynep Meliha'nın Orkidesi</p>
+      <p class="brand">Zeyneb Meliha'nın Orkidesi</p>
       <h1>Orkideni göster, ne istediğini söyleyeyim</h1>
       <p>Çiçeğin, yaprakların ve köklerin görünecek şekilde bir fotoğraf çek. Sulama, ışık, nem ve hastalık belirtilerini incelerim.</p>
     </div>
@@ -128,14 +128,14 @@ a.fab[hidden]{display:none}
 <section class="zey" id="zeynep">
   <div class="zhead">
     <div class="zav" aria-hidden="true"><svg width="34" height="34" viewBox="-20 -20 40 40"><ellipse cx="-9" cy="-2" rx="9" ry="6" fill="#fff" transform="rotate(-25)"/><ellipse cx="9" cy="-2" rx="9" ry="6" fill="#fff" transform="rotate(25)"/><ellipse cy="-10" rx="5" ry="9" fill="#fbe6f2"/><ellipse cx="-5" cy="7" rx="4" ry="7" fill="#fbe6f2" transform="rotate(30)"/><ellipse cx="5" cy="7" rx="4" ry="7" fill="#fbe6f2" transform="rotate(-30)"/><path d="M-4 2Q0 12 4 2Q0 5-4 2Z" fill="#e0115f"/><circle r="2.5" fill="#ffd24a"/></svg></div>
-    <div><h2>Zeynep'e sor</h2><p>Orkide asistanın. Bakımla ilgili aklına takılan her şeyi sorabilirsin.</p></div>
+    <div><h2>Zeyneb'e sor</h2><p>Orkide asistanın. Bakımla ilgili aklına takılan her şeyi sorabilirsin.</p></div>
   </div>
   <div class="zlog" id="zlog" aria-live="polite"></div>
   <div class="zsug" id="zsug"></div>
-  <form class="zform" id="zform"><textarea id="zq" rows="1" placeholder="Zeynep'e bir soru yaz…"></textarea><button class="pri" type="submit" id="zsend">Gönder</button></form>
-  <div class="zfoot"><span class="hint" id="zinfo">Zeynep son fotoğraf analizini ve seçtiğin orkide türünü bilir.</span><button class="sec" type="button" id="zclear">Sohbeti temizle</button></div>
+  <form class="zform" id="zform"><textarea id="zq" rows="1" placeholder="Zeyneb'e bir soru yaz…"></textarea><button class="pri" type="submit" id="zsend">Gönder</button></form>
+  <div class="zfoot"><span class="hint" id="zinfo">Zeyneb son fotoğraf analizini ve seçtiğin orkide türünü bilir.</span><button class="sec" type="button" id="zclear">Sohbeti temizle</button></div>
 </section>
-<a class="fab" id="fab" href="#zeynep">Zeynep'e sor</a>
+<a class="fab" id="fab" href="#zeynep">Zeyneb'e sor</a>
 
 <style>
 .guide{margin:30px 0}
@@ -231,7 +231,7 @@ footer{font-size:13px;color:var(--mute);padding:0 0 90px}
 </style>
 <section class="set" id="ayarlar">
   <h2>Ayarlar</h2>
-  <p class="hint">Fotoğraf analizi ve Zeynep, Anthropic API'si ile çalışır. <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> adresinden bir API anahtarı oluşturup buraya yapıştır. Anahtar yalnızca bu telefonda saklanır; kullanım ücreti Anthropic hesabına yansır.</p>
+  <p class="hint">Fotoğraf analizi ve Zeyneb, Anthropic API'si ile çalışır. <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> adresinden bir API anahtarı oluşturup buraya yapıştır. Anahtar yalnızca bu telefonda saklanır; kullanım ücreti Anthropic hesabına yansır.</p>
   <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
   <select id="model">
     <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (önerilen)</option>
@@ -453,16 +453,16 @@ let zh=[],zbusy=false;try{zh=JSON.parse(localStorage.getItem(ZK))||[]}catch(e){}
 const SUG=['Orkidem neden soluyor?','Çiçek sapını nereden keseyim?','Yapraklar neden sararıyor?','Yeniden nasıl çiçek açtırırım?','Hava köklerini kesmeli miyim?','Kışın ne sıklıkla sulamalıyım?'];
 $('zsug').innerHTML=SUG.map(s=>`<button type="button">${s}</button>`).join('');
 function zadd(c,t){const d=document.createElement('div');d.className='zm '+c;d.textContent=t;$('zlog').append(d);$('zlog').scrollTop=$('zlog').scrollHeight;return d}
-function zdraw(){$('zlog').innerHTML='';zadd('a','Merhaba, ben Zeynep! Orkidelerle ilgili sulamadan gübreye, saksı değişiminden hastalıklara kadar her şeyi sorabilirsin. Senin orkiden nasıl?');for(const m of zh)zadd(m.role==='user'?'u':'a',m.content)}
+function zdraw(){$('zlog').innerHTML='';zadd('a','Merhaba, ben Zeyneb! Orkidelerle ilgili sulamadan gübreye, saksı değişiminden hastalıklara kadar her şeyi sorabilirsin. Senin orkiden nasıl?');for(const m of zh)zadd(m.role==='user'?'u':'a',m.content)}
 function zsave(){try{localStorage.setItem(ZK,JSON.stringify(zh.slice(-30)))}catch(e){}}
-const ZSYS=()=>`Sen Zeynep'sin: sıcak, samimi ve deneyimli bir orkide bakım uzmanısın. Kullanıcıyla Türkçe, "sen" diye konuş.
+const ZSYS=()=>`Sen Zeyneb'sin: sıcak, samimi ve deneyimli bir orkide bakım uzmanısın. Kullanıcıyla Türkçe, "sen" diye konuş.
 Kurallar: Orkide ve bitki bakımıyla ilgili soruları cevapla; konu dışıysa kibarca orkideye dön. Kısa yaz: en fazla 6-8 cümle ya da kısa bir madde listesi. Düz metin yaz, markdown kullanma (yıldız, # yok; madde için "- " kullanabilirsin). Somut miktar ve süre ver. Emin değilsen söyle, gerekirse fotoğraf iste ve sayfadaki fotoğraf analizini kullanmasını öner. Solan, çürüyen ya da stresli bitkiye gübre önerme.
 Kullanıcının seçtiği tür: ${TYPE==='onc'?'Oncidium (sarı dans eden kadın)':'Phalaenopsis'}.${lastR&&lastR.title?` Son fotoğraf analizinin sonucu: ${lastR.title}. ${lastR.summary||''} Sağlık: ${lastR.health}/100.`:''}`;
 async function zask(q){
  q=q.trim();if(!q||zbusy)return;
  if(!sample){zadd('a','Şu an cevap veremiyorum, uygulamayı yeniden açmayı dener misin?');return}
  zbusy=true;$('zsend').disabled=true;
- zh.push({role:'user',content:q});zadd('u',q);const d=zadd('a','Zeynep yazıyor…');
+ zh.push({role:'user',content:q});zadd('u',q);const d=zadd('a','Zeyneb yazıyor…');
  const msgs=zh.slice(-12).map((m,i,a)=>i===a.length-1?{role:'user',content:ZSYS()+'\n\nSoru: '+m.content}:{role:m.role,content:m.content});
  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
  try{

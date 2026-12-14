@@ -34,19 +34,19 @@ jobs:
           KS_PASS: ${{ secrets.ORKIDE_KEYSTORE_PASS }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
-      - run: cp app/build/outputs/apk/release/app-release.apk ZeynepMelihaninOrkidesi.apk
+      - run: cp app/build/outputs/apk/release/app-release.apk ZeynebMelihaninOrkidesi.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ZeynepMelihaninOrkidesi
-          path: ZeynepMelihaninOrkidesi.apk
+          name: ZeynebMelihaninOrkidesi
+          path: ZeynebMelihaninOrkidesi.apk
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: orkide-v1.${{ github.run_number }}
-          name: Zeynep Meliha'nın Orkidesi v1.${{ github.run_number }}
+          name: Zeyneb Meliha'nın Orkidesi v1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          files: ZeynepMelihaninOrkidesi.apk
+          files: ZeynebMelihaninOrkidesi.apk
           make_latest: false
           body: |
-            Zeynep Meliha'nın Orkidesi Android uygulaması. ZeynepMelihaninOrkidesi.apk dosyasını telefona indirip açın.
+            Zeyneb Meliha'nın Orkidesi Android uygulaması. ZeynebMelihaninOrkidesi.apk dosyasını telefona indirip açın.
